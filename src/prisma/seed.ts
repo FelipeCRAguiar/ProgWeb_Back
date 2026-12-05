@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { PrismaClient } from '../generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { seedAuth } from '../modules/auth/seed.js';
-import { seedAnimals } from '../animals/seed.js';
+import { seedAnimals } from '../animals/animal.seeds.js';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -16,7 +16,8 @@ async function main() {
     console.log(' Iniciando Seed do Banco de Dados.\n');
 
     await seedAuth(prisma);
-    await seedAnimals(prisma);
+    await seedAnimals();
+
 
     console.log('\n Seed finalizado com sucesso');
 }

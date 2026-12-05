@@ -3,41 +3,51 @@ import { PrismaService } from '../prisma/prisma.service.js';
 const prisma = new PrismaService();
 
 export async function seedSpecies() {
-  const species = [
-    {
-      name: 'Cachorro',
-      description: 'Caninos domésticos de diversos portes e raças.',
-      active: true,
-    },
-    {
-      name: 'Gato',
-      description: 'Felinos domésticos independentes e ágeis.',
-      active: true,
-    },
-    {
-      name: 'Coelho',
-      description: 'Mamíferos lagomorfos dóceis e de pequeno porte.',
-      active: true,
-    },
-    {
-      name: 'Pássaro',
-      description: 'Aves resgatadas de pequeno e médio porte.',
-      active: false, 
-    },
-    {
-      name: 'Hamster',
-      description: 'Pequenos roedores de hábitos noturnos.',
-      active: false, 
-    },
-  ];
+  await prisma.$connect();
 
- await prisma.race.deleteMany();
+  try {
+    const species = [
+      {
+        name: 'Cachorro',
+        description: 'Cães de diversos portes, idades e temperamentos prontos para adoção.',
+        active: true,
+      },
+      {
+        name: 'Gato',
+        description: 'Felinos carinhosos e adaptáveis a apartamentos ou casas.',
+        active: true,
+      },
+      {
+        name: 'Coelho',
+        description: 'Coelhos dóceis e de pequeno porte cuidados pelo abrigo.',
+        active: true,
+      },
+      {
+        name: 'Porquinho-da-índia',
+        description: 'Pequenos roedores sociáveis e afetuosos que adoram companhia.',
+        active: true,
+      },
+      {
+        name: 'Hamster',
+        description: 'Pequenos roedores curiosos e de fácil manejo em ambientes compactos.',
+        active: true,
+      },
+    ];
 
-await prisma.species.deleteMany({});
+    await prisma.race.deleteMany();
+    await prisma.species.deleteMany({});
 
-await prisma.species.createMany({
-  data: species,
-});
+    await prisma.species.createMany({
+      data: species,
+    });
 
-  console.log('5 espécies foram inseridas com sucesso!');
+    console.log('5 espécies do Amigos do Bem inseridas com sucesso!');
+  } finally {
+    await prisma.$disconnect();
+  }
 }
+
+seedSpecies().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -8,10 +8,32 @@ import { CreateAnimalImageDto } from './dto/create-animal-image.dto.js';
 export class AnimalsService {
   constructor(private animalsRepository: AnimalsRepository) { }
 
+  calculateAge(birthday?: Date | string | null): number | null {
+    if (!birthday) {
+      return null;
+    }
+    const birth = new Date(birthday);
+    if (Number.isNaN(birth.getTime())) {
+      return null;
+    }
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return Math.max(0, age);
+  }
+
+  private async attachAge<T extends { birthday?: Date | string | null }>(animal: T) {
+    return {
+      ...animal,
+      age: this.calculateAge(animal.birthday),
+    };
+  }
 
   async findAll(page: number, limit: number, especieId?: number, status?: string) {
     const filters: any = {};
-
 
     if (especieId) {
       filters.race = { speciesId: Number(especieId) };
@@ -21,9 +43,12 @@ export class AnimalsService {
     }
 
     const result = await this.animalsRepository.findAll(page, limit, filters);
+    const dataWithAge = await Promise.all(
+      result.data.map((animal: any) => this.attachAge(animal)),
+    );
 
     return {
-      data: result.data,
+      data: dataWithAge,
       meta: {
         total: result.total,
         page,
@@ -38,15 +63,16 @@ export class AnimalsService {
     if (!animal) {
       throw new NotFoundException(`Animal com ID ${id} não encontrado`);
     }
-    return animal;
+    return this.attachAge(animal);
   }
 
   async findByShelter(shelterId: number) {
-    return this.animalsRepository.findByShelterId(shelterId);
+    const animals = await this.animalsRepository.findByShelterId(shelterId);
+    return Promise.all(animals.map((animal: any) => this.attachAge(animal)));
   }
 
   async create(data: CreateAnimalDto) {
-    return this.animalsRepository.create({
+    const created = await this.animalsRepository.create({
       name: data.nome,
       sex: data.sexo,
       birthday: new Date(data.dataNascimento),
@@ -55,7 +81,9 @@ export class AnimalsService {
       shelterId: data.shelterId || null,
       status: 'DISPONIVEL',
     });
+    return this.attachAge(created);
   }
+
   async update(id: number, data: UpdateAnimalDto) {
     await this.findOne(id);
 
@@ -66,14 +94,15 @@ export class AnimalsService {
     if (data.descricao) updateData.description = data.descricao;
     if (data.racaId) updateData.raceId = data.racaId;
 
-    return this.animalsRepository.update(id, updateData);
+    const updated = await this.animalsRepository.update(id, updateData);
+    return this.attachAge(updated);
   }
-
 
   async updateStatus(id: number, status: string) {
     await this.findOne(id);
     return this.animalsRepository.update(id, { status });
   }
+
   async remove(id: number) {
     await this.findOne(id);
     await this.animalsRepository.delete(id);

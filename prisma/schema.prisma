@@ -24,18 +24,18 @@ enum UserProfile {
 }
 
 model User {
-  id Int @id @default(autoincrement())
-  username String @unique
-  email String @unique
-  password String
-  cpf String @unique
-  phone String?
-  birthday DateTime @db.Date
-  status UserStatus @default(ATIVO)
-  profile UserProfile @default(ADOTANTE)
-  adoption Adoption[]
-  visit Visit[]
-  donation Donation[]
+  id        Int         @id @default(autoincrement())
+  username  String      @unique
+  email     String      @unique
+  password  String
+  cpf       String      @unique
+  phone     String?
+  birthday  DateTime    @db.Date
+  status    UserStatus  @default(ATIVO)
+  profile   UserProfile @default(ADOTANTE)
+  adoption  Adoption[]
+  visit     Visit[]
+  donation  Donation[]
 }
 
 model Shelter {
