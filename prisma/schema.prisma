@@ -188,3 +188,11 @@ model AnimalImage {
   imageUrl String
   animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
 }
+
+model Testimonial {
+  id         Int      @id @default(autoincrement())
+  authorName String
+  text       String
+  photoUrl   String?
+  date       DateTime @db.Date
+}
