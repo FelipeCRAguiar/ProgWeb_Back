@@ -12,9 +12,10 @@ import { UsersModule } from './users/users.module.js';
 import { MedicalRecordsModule } from './medical-records/medical-records.module.js';
 import { VisitsModule } from './visits/visits.module.js';
 import { DonationsModule } from './donations/donations.module.js';
+import { TestimonialsModule } from './testimonials/testimonials.module.js';
 
 @Module({
-  imports: [PrismaModule, ShelterModule, SpeciesModule, AnimalsModule, AuthModule, VisitsModule, DonationsModule, UsersModule, MedicalRecordsModule, RaceModule, AdoptionModule],
+  imports: [PrismaModule, ShelterModule, SpeciesModule, AnimalsModule, AuthModule, VisitsModule, DonationsModule, UsersModule, MedicalRecordsModule, RaceModule, AdoptionModule, TestimonialsModule],
   controllers: [AppController],
   providers: [AppService],
 })
