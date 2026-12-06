@@ -1,15 +1,18 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ValidationPipe, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { TestimonialsService } from './testimonials.service.js';
 import { CreateTestimonialDto } from './dto/create-testimonial.dto.js';
 import { UpdateTestimonialDto } from './dto/update-testimonial.dto.js';
 import { AuthGuard } from '../modules/auth/auth.guard.js';
 import { RolesGuard } from '../modules/auth/roles.guard.js';
 
+@ApiTags('Depoimentos')
 @Controller('testimonials')
 export class TestimonialsController {
   constructor(private readonly testimonialsService: TestimonialsService) {}
 
   @Post()
+  @ApiBearerAuth()
   @UseGuards(AuthGuard, RolesGuard)
   @SetMetadata('roles', ['ADMIN'])
   create(@Body(ValidationPipe) createTestimonialDto: CreateTestimonialDto) {
@@ -33,6 +36,7 @@ export class TestimonialsController {
   }
 
   @Patch(':id')
+  @ApiBearerAuth()
   @UseGuards(AuthGuard, RolesGuard)
   @SetMetadata('roles', ['ADMIN'])
   update(@Param('id') id: string, @Body(ValidationPipe) updateTestimonialDto: UpdateTestimonialDto) {
@@ -40,6 +44,7 @@ export class TestimonialsController {
   }
 
   @Delete(':id')
+  @ApiBearerAuth()
   @UseGuards(AuthGuard, RolesGuard)
   @SetMetadata('roles', ['ADMIN'])
   remove(@Param('id') id: string) {
