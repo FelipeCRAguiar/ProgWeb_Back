@@ -15,9 +15,9 @@ export async function seedShelter() {
         address: 'Rua Maria da Graça, 120 - Maria da Graça, Rio de Janeiro - RJ',
         phone: '(21) 98888-0000',
         email: 'contato@amigosdobem.com',
-        maxCapacity: 100,
+        maxCapacity: 200,
         workingHours: 'Todos os dias, 08h às 18h',
-        atendeeLimit: 20,
+        atendeeLimit: 50,
         visitingHours: 'Ter, Qui e Sáb, 09h às 16h',
       },
     });

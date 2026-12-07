@@ -1,12 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { AnimalsRepository } from './animals.repository.js';
 import { CreateAnimalDto } from './dto/create-animal.dto.js';
 import { UpdateAnimalDto } from './dto/update-animal.dto.js';
 import { CreateAnimalImageDto } from './dto/create-animal-image.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class AnimalsService {
-  constructor(private animalsRepository: AnimalsRepository) { }
+  constructor(
+    private animalsRepository: AnimalsRepository,
+    @Optional() private prisma?: PrismaService,
+  ) {}
 
   calculateAge(birthday?: Date | string | null): number | null {
     if (!birthday) {
@@ -116,5 +120,97 @@ export class AnimalsService {
       animalId,
       imageUrl: dto.imageUrl,
     });
+  }
+
+  async obterAnimaisAdotados() {
+    const result = await this.animalsRepository.findAll(1, 1, {
+      status: 'ADOTADO',
+    });
+
+    return {
+      numero: `+${result.total}`,
+      titulo: 'Animais adotados',
+      descricao: 'Cães, gatos e pequenos domésticos em novos lares.',
+    };
+  }
+
+  async obterResgatesECuidados() {
+    const result = await this.animalsRepository.findAll(1, 1, {});
+
+    return {
+      numero: `+${result.total}`,
+      titulo: 'Resgates e cuidados',
+      descricao: 'Atendimento veterinário, alimentação e abrigo seguro.',
+    };
+  }
+
+  async obterCastradosEVacinados() {
+    const todos = await this.animalsRepository.findAll(1, 1, {});
+
+    if (!this.prisma) {
+      return {
+        numero: '100%',
+        titulo: 'Castrados e vacinados',
+        descricao: 'Prontos e acompanhados para adoção responsável.',
+      };
+    }
+
+    const [castrados, vacinados] = await Promise.all([
+      this.prisma.medicalRecord.findMany({
+        where: { type: 'CASTRACAO' },
+        select: { animalId: true },
+        distinct: ['animalId'],
+      }),
+      this.prisma.medicalRecord.findMany({
+        where: { type: 'VACINA' },
+        select: { animalId: true },
+        distinct: ['animalId'],
+      }),
+    ]);
+
+    const vacinadosSet = new Set(vacinados.map((item) => item.animalId));
+    const totalAmbos = castrados.filter((item) =>
+      vacinadosSet.has(item.animalId),
+    ).length;
+
+    const percentual =
+      todos.total > 0 ? Math.round((totalAmbos / todos.total) * 100) : 100;
+
+    return {
+      numero: `${percentual}%`,
+      titulo: 'Castrados e vacinados',
+      descricao: 'Prontos e acompanhados para adoção responsável.',
+    };
+  }
+
+  async obterVisitasAoAbrigo() {
+    if (!this.prisma) {
+      return {
+        numero: '+0',
+        titulo: 'Visitas ao abrigo',
+        descricao: 'Encontros que aproximam famílias e animais.',
+      };
+    }
+
+    const total = await this.prisma.visit.count({
+      where: {
+        status: { not: 'CANCELADA' },
+      },
+    });
+
+    return {
+      numero: `+${total}`,
+      titulo: 'Visitas ao abrigo',
+      descricao: 'Encontros que aproximam famílias e animais.',
+    };
+  }
+
+  async obterMetricasImpacto() {
+    return Promise.all([
+      this.obterAnimaisAdotados(),
+      this.obterResgatesECuidados(),
+      this.obterCastradosEVacinados(),
+      this.obterVisitasAoAbrigo(),
+    ]);
   }
 }

@@ -26,6 +26,10 @@ export class ShelterController {
   ) {
     return this.shelterService.findAll({ page, limit, name, address });
   }
+   @Get('footer-info')
+  getFooterInfo() {
+    return this.shelterService.getFooterInfo();
+  }
 
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {

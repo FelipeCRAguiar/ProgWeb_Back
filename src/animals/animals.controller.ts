@@ -1,18 +1,34 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, SetMetadata, ParseIntPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiConsumes, ApiBody, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  SetMetadata,
+  ParseIntPipe,
+  ValidationPipe,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { AnimalsService } from './animals.service.js';
 import { CreateAnimalDto } from './dto/create-animal.dto.js';
 import { UpdateAnimalDto } from './dto/update-animal.dto.js';
 import { UpdateStatusDto } from './dto/update-status.dto.js';
+import { CreateAnimalImageDto } from './dto/create-animal-image.dto.js';
 import { AuthGuard } from '../modules/auth/auth.guard.js';
 import { RolesGuard } from '../modules/auth/roles.guard.js';
-import { ValidationPipe } from '@nestjs/common';
-import { CreateAnimalImageDto } from './dto/create-animal-image.dto.js';
 
 @ApiTags('Animais')
 @Controller('api/animals')
 export class AnimalsController {
-  constructor(private readonly animalsService: AnimalsService) { }
+  constructor(private readonly animalsService: AnimalsService) {}
+
+  // ---------------------------------------------------------------
+  // ROTAS ESTÁTICAS PRIMEIRO (antes de qualquer rota com ':id')
+  // ---------------------------------------------------------------
 
   @Get()
   @ApiOperation({ summary: 'Listar animais cadastrados' })
@@ -21,17 +37,23 @@ export class AnimalsController {
   @ApiQuery({ name: 'especieId', required: false, example: 1 })
   @ApiQuery({ name: 'status', required: false, example: 'DISPONIVEL' })
   findAll(
-    @Query('page') page: string,
-    @Query('limit') limit: string,
-    @Query('especieId') especieId: string,
-    @Query('status') status: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('especieId') especieId?: string,
+    @Query('status') status?: string,
   ) {
     return this.animalsService.findAll(
       Number(page) || 1,
       Number(limit) || 10,
-      Number(especieId),
+      especieId ? Number(especieId) : undefined,
       status,
     );
+  }
+
+  @Get('impacto')
+  @ApiOperation({ summary: 'Métricas de impacto exibidas na seção Sobre' })
+  obterMetricasImpacto() {
+    return this.animalsService.obterMetricasImpacto();
   }
 
   @Get('abrigo/:abrigoId')
@@ -40,11 +62,14 @@ export class AnimalsController {
     return this.animalsService.findByShelter(abrigoId);
   }
 
+  // ---------------------------------------------------------------
+  // ROTAS DINÂMICAS (':id') POR ÚLTIMO
+  // ---------------------------------------------------------------
+
   @Get(':id')
   @ApiOperation({ summary: 'Obter detalhes de um animal por ID' })
-  findOne(@Param('id') id: string) {
-
-    return this.animalsService.findOne(Number(id));
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.animalsService.findOne(id);
   }
 
   @Post()
@@ -61,8 +86,11 @@ export class AnimalsController {
   @SetMetadata('roles', ['ADMIN'])
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Editar informações do animal' })
-  update(@Param('id') id: string, @Body() data: UpdateAnimalDto) {
-    return this.animalsService.update(Number(id), data);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: UpdateAnimalDto,
+  ) {
+    return this.animalsService.update(id, data);
   }
 
   @Patch(':id/status')
@@ -70,8 +98,11 @@ export class AnimalsController {
   @SetMetadata('roles', ['ADMIN'])
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Alterar status do animal' })
-  updateStatus(@Param('id') id: string, @Body() data: UpdateStatusDto) {
-    return this.animalsService.updateStatus(Number(id), data.status);
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() data: UpdateStatusDto,
+  ) {
+    return this.animalsService.updateStatus(id, data.status);
   }
 
   @Delete(':id')
@@ -79,8 +110,8 @@ export class AnimalsController {
   @SetMetadata('roles', ['ADMIN'])
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remover cadastro do animal' })
-  remove(@Param('id') id: string) {
-    return this.animalsService.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.animalsService.remove(id);
   }
 
   @Post(':id/images')
@@ -93,5 +124,5 @@ export class AnimalsController {
     @Body() createAnimalImageDto: CreateAnimalImageDto,
   ) {
     return this.animalsService.addImage(id, createAnimalImageDto);
-  }  
+  }
 }

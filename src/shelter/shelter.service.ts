@@ -46,6 +46,21 @@ export class ShelterService {
     
   }
 
+ async getFooterInfo() {
+    const shelter = await this.prisma.shelter.findFirst({
+      orderBy: { id: 'asc' },
+      select: {
+        workingHours: true,
+        address: true,
+        phone: true,
+      },
+    });
+    if (!shelter) {
+      throw new HttpException('O abrigo não está cadastrado', HttpStatus.NOT_FOUND);
+    }
+    return shelter;
+  }
+
   async getVisitingHours(id: number) {
     const shelter = await this.prisma.shelter.findFirst({
       where: { id: id },
