@@ -75,11 +75,10 @@ export class UsersService {
     })
   }
 
-    async updateMe(email: string, updateUserDto: UpdateUserDto) {
-    const user = await this.findByEmail(email)
+    async updateMe(id: number, updateUserDto: UpdateUserDto) {
 
     return this.prisma.user.update({
-      where: { id: user.id },
+      where: { id: id },
       data: {
         username: updateUserDto.username,
         phone: updateUserDto.phone,
@@ -89,11 +88,10 @@ export class UsersService {
     })
   }
 
-  async removeMe(email: string) {
-    const user = await this.findByEmail(email)
+  async removeMe(id: number) {
 
     await this.prisma.user.update({
-      where: { id: user.id },
+      where: { id: id },
       data: { status: 'INATIVO' }
     })
   }
